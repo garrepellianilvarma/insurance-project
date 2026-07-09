@@ -1,7 +1,5 @@
 node {
 
-    def dockerCMD = "docker"
-    def mavenCMD = "mvn"
     def tagName = "1.0"
 
     stage('Git Checkout') {
@@ -11,32 +9,32 @@ node {
 
     stage('Build Application') {
         echo "Building Maven Project..."
-        sh "${mavenCMD} clean package"
+        sh 'mvn clean package'
     }
 
     stage('Build Docker Image') {
         echo "Building Docker Image..."
-        sh "${dockerCMD} build -t YOUR_DOCKERHUB_USERNAME/insure-me:${tagName} ."
+        sh 'docker build -t anilvarma753/insure-me:1.0 .'
     }
 
     stage('Docker Login') {
         withCredentials([string(credentialsId: 'dock-password', variable: 'DOCKER_PASSWORD')]) {
-            sh "${dockerCMD} login -u YOUR_DOCKERHUB_USERNAME -p ${DOCKER_PASSWORD}"
+            sh 'echo $DOCKER_PASSWORD | docker login -u anilvarma753 --password-stdin'
         }
     }
 
     stage('Push Docker Image') {
-        sh "${dockerCMD} push YOUR_DOCKERHUB_USERNAME/insure-me:${tagName}"
+        sh 'docker push anilvarma753/insure-me:1.0'
     }
 
     stage('Deploy Container') {
-        sh """
-        ${dockerCMD} rm -f insure-me || true
-        ${dockerCMD} run -d --name insure-me -p 8081:8081 YOUR_DOCKERHUB_USERNAME/insure-me:${tagName}
-        """
+        sh '''
+        docker rm -f insure-me || true
+        docker run -d --name insure-me -p 8081:8081 anilvarma753/insure-me:1.0
+        '''
     }
 
-    stage('Finished') {
-        echo "Insurance Project Pipeline Completed Successfully."
+    stage('Completed') {
+        echo "Insurance Project Pipeline Completed Successfully"
     }
 }
